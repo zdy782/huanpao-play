@@ -1,0 +1,20 @@
+// Only the static game is cached. No scores or telemetry are sent.
+const prefix='huanpao-play-',version=prefix+'a0ce0cd229ac1c7e'
+const base=new URL('./',self.location.href)
+const paths=['./','./game.webmanifest','./hp192.png','./hp512.png'].map(x=>new URL(x,base).href)
+self.addEventListener('install',ev=>ev.waitUntil((async()=>{
+ const cache=await caches.open(version)
+ await cache.addAll(paths.map(url=>new Request(url,{cache:'reload'})))
+ await self.skipWaiting()
+})()))
+self.addEventListener('activate',ev=>ev.waitUntil((async()=>{
+ for(const key of await caches.keys())if(key.startsWith(prefix)&&key!==version)await caches.delete(key)
+ await self.clients.claim()
+})()))
+self.addEventListener('fetch',ev=>{
+ if(ev.request.method!=='GET')return
+ const url=new URL(ev.request.url)
+ url.hash='';url.search=''
+ if(url.href===base.href+'index.html')url.href=base.href
+ if(paths.includes(url.href))ev.respondWith(caches.open(version).then(cache=>cache.match(url.href)).then(r=>r||fetch(ev.request)))
+})

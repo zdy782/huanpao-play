@@ -1,0 +1,23 @@
+{
+  "name": "深圳欢跑卡丁车",
+  "short_name": "欢跑卡丁车",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#0b1118",
+  "theme_color": "#0b1118",
+  "icons": [
+    {
+      "src": "./hp192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./hp512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
