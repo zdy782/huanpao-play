@@ -1,5 +1,5 @@
 // Only the static game is cached. No scores or telemetry are sent.
-const prefix='huanpao-play-',version=prefix+'b68ae2df4e934540'
+const prefix='huanpao-play-',version=prefix+'bb98896ea9bbeeab'
 const base=new URL('./',self.location.href)
 const paths=['./','./game.webmanifest','./hp192.png','./hp512.png'].map(x=>new URL(x,base).href)
 self.addEventListener('install',ev=>ev.waitUntil((async()=>{
