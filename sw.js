@@ -1,5 +1,5 @@
 // Only the static game is cached. No scores or telemetry are sent.
-const prefix='huanpao-play-',version=prefix+'a0ce0cd229ac1c7e'
+const prefix='huanpao-play-',version=prefix+'b68ae2df4e934540'
 const base=new URL('./',self.location.href)
 const paths=['./','./game.webmanifest','./hp192.png','./hp512.png'].map(x=>new URL(x,base).href)
 self.addEventListener('install',ev=>ev.waitUntil((async()=>{
@@ -16,5 +16,15 @@ self.addEventListener('fetch',ev=>{
  const url=new URL(ev.request.url)
  url.hash='';url.search=''
  if(url.href===base.href+'index.html')url.href=base.href
- if(paths.includes(url.href))ev.respondWith(caches.open(version).then(cache=>cache.match(url.href)).then(r=>r||fetch(ev.request)))
+ if(!paths.includes(url.href))return
+ ev.respondWith((async()=>{
+   const cache=await caches.open(version)
+   const cached=await cache.match(url.href)
+   if(!cached)return fetch(ev.request)
+   if(ev.request.mode!=='navigate')return cached
+   // Respect refreshes while keeping an instant fallback on flaky links.
+   if(!self.navigator.onLine)return cached
+   const live=fetch(ev.request,{cache:'no-cache'}).then(r=>r.ok?r:cached).catch(()=>cached)
+   return Promise.race([live,new Promise(done=>setTimeout(()=>done(cached),2300))])
+ })())
 })
